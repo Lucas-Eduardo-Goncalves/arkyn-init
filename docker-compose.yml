@@ -151,6 +151,29 @@ services:
   #     - queue-net
   #     - store-net
   #   restart: unless-stopped
+  dozzle:
+    image: amir20/dozzle:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "9999:8080"
+    environment:
+      - DOZZLE_NO_ANALYTICS=true
+    restart: unless-stopped
+    depends_on:
+      - auth-db
+      - auth-api
+      - auth-balancer
+      - ingest-api
+      - ingest-balancer
+      - queue
+      - queue-ui
+      - worker-api
+      - store-db
+      - store-api
+      - store-balancer
+      - panel
+      # - cleanup
 networks:
   auth-net:
     driver: bridge
