@@ -23,6 +23,7 @@ services:
     networks:
       - auth-net
     restart: unless-stopped
+
   auth-balancer:
     image: nginx:stable
     depends_on:
@@ -65,6 +66,8 @@ services:
     ports:
       - "9092:9092"
     restart: unless-stopped
+    environment:
+      - KAFKA_LOG_RETENTION_MS=86400000 # 1 day
   queue-ui:
     image: provectuslabs/kafka-ui:latest
     depends_on:
