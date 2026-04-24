@@ -67,7 +67,7 @@ services:
       - "9092:9092"
     restart: unless-stopped
     environment:
-      - KAFKA_LOG_RETENTION_MS=86400000 # 1 day
+      - KAFKA_LOG_RETENTION_MS=21600000 # 6 hours
   queue-ui:
     image: provectuslabs/kafka-ui:latest
     depends_on:
