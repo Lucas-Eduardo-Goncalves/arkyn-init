@@ -30,6 +30,7 @@ services:
       - auth-api
     networks:
       - auth-net
+      - edge-net
     ports:
       - "8080:80"
     volumes:
@@ -52,6 +53,7 @@ services:
       - ingest-api
     networks:
       - ingest-net
+      - edge-net
     ports:
       - "8081:80"
     volumes:
@@ -139,8 +141,25 @@ services:
     networks:
       - auth-net
       - store-net
+      - edge-net
     ports:
       - "5173:3000"
+    restart: unless-stopped
+  # Public HTTPS entry point (Cloudflare Tunnel). It opens an outbound
+  # connection to Cloudflare, which serves panel/logs/auth.arkyn.dev over
+  # HTTPS and forwards to the services below through edge-net. See
+  # docs/HTTPS.md for the Cloudflare side.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    env_file:
+      - ./src/env/tunnel.env
+    depends_on:
+      - auth-balancer
+      - ingest-balancer
+      - panel
+    networks:
+      - edge-net
     restart: unless-stopped
   # cleanup:
   #   build:
@@ -176,6 +195,7 @@ services:
       - store-api
       - store-balancer
       - panel
+      - tunnel
       # - cleanup
   glances:
     image: nicolargo/glances:latest-full
@@ -199,6 +219,9 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
     restart: unless-stopped
 networks:
+  # Only the services published through the tunnel join edge-net.
+  edge-net:
+    driver: bridge
   auth-net:
     driver: bridge
   ingest-net:
