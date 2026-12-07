@@ -145,8 +145,19 @@ services:
     ports:
       - "5173:3000"
     restart: unless-stopped
+  # Documentation (docs.arkyn.dev). Only reachable through the tunnel.
+  # If the repo ever goes private, set DOCS_REPO_URL in ./.env to a URL with
+  # a read-only token (see docs/DOCS.md).
+  docs:
+    build:
+      context: ${DOCS_REPO_URL:-https://github.com/Lucas-Eduardo-Goncalves/arkyn-documentation.git}#main
+    environment:
+      - PORT=3000
+    networks:
+      - edge-net
+    restart: unless-stopped
   # Public HTTPS entry point (Cloudflare Tunnel). It opens an outbound
-  # connection to Cloudflare, which serves panel/logs/auth.arkyn.dev over
+  # connection to Cloudflare, which serves panel/logs/auth/docs.arkyn.dev over
   # HTTPS and forwards to the services below through edge-net. See
   # docs/HTTPS.md for the Cloudflare side.
   tunnel:
@@ -158,6 +169,7 @@ services:
       - auth-balancer
       - ingest-balancer
       - panel
+      - docs
     networks:
       - edge-net
     restart: unless-stopped

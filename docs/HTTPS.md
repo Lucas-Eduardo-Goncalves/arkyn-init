@@ -8,6 +8,7 @@ subdomínios de `arkyn.dev`:
 | `https://panel.arkyn.dev` | `panel:3000` | Painel |
 | `https://logs.arkyn.dev` | `ingest-balancer:80` | Recebe os logs enviados pela `@arkyn/server` |
 | `https://auth.arkyn.dev` | `auth-balancer:80` | API de autenticação |
+| `https://docs.arkyn.dev` | `docs:3000` | Documentação (ver [DOCS.md](DOCS.md)) |
 
 O resto (store, worker, Kafka, bancos) continua só na rede interna do compose.
 
@@ -26,7 +27,7 @@ Por que túnel em vez de abrir a porta 443 com um certificado no servidor:
 - o `arkyn.dev` já está na Cloudflare (o `docs.arkyn.dev` usa a mesma zona).
 
 Só entram na `edge-net` os serviços publicados: `auth-balancer`,
-`ingest-balancer` e `panel`. O túnel não enxerga o store, o Kafka nem os
+`ingest-balancer`, `panel` e `docs`. O túnel não enxerga o store, o Kafka nem os
 bancos.
 
 ## Configuração (uma vez)
@@ -167,5 +168,5 @@ protegidas por **Cloudflare Access**, que pede login antes de abrir a página.
 - A Cloudflare (plano gratuito) aceita requisições de até 100 MB. Antes disso,
   o nginx do ingest já recusa bodies acima de 1 MB (`client_max_body_size`
   padrão), como hoje.
-- Se o container `tunnel` cair, os três domínios ficam fora do ar. Ele reinicia
+- Se o container `tunnel` cair, todos os domínios acima ficam fora do ar. Ele reinicia
   sozinho (`restart: unless-stopped`) e aparece no Dozzle.

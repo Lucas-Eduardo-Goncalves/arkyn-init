@@ -1,2 +1,4 @@
 */env/
 */env/*
+# Compose variables (DOCS_REPO_URL may carry a GitHub token)
+.env
